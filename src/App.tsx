@@ -119,11 +119,7 @@ export default function App() {
     setExerciseLookup({loading:true})
     const timer = window.setTimeout(async () => {
       try {
-        // wger removed /exercise/search in 2026. Query the expanded public endpoint instead.
-        const params = new URLSearchParams({language:'2', status:'2', limit:'100', format:'json'})
-        const response = await fetch('https://wger.de/api/v2/exerciseinfo/?' + params.toString(), {signal:controller.signal, headers:{Accept:'application/json'}})
-        if (!response.ok) throw new Error('Exercise library unavailable')
-        const payload = await response.json()
+        // Buscar por nombre en la API pública de wger, sin depender del endpoint antiguo /exercise/search.
         const normalize = (value:string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim()
         const wanted = normalize(query)
         const aliases:Record<string,string[]> = {
@@ -136,14 +132,22 @@ export default function App() {
           'press militar':['military press','shoulder press'],
           'thruster con mancuernas':['dumbbell thruster']
         }
-        const candidates=[wanted,...(aliases[wanted]||[]).map(normalize)]
-        const records=Array.isArray(payload.results)?payload.results:[]
+        const terms=[query,...(aliases[wanted]||[])]
+        let records:any[]=[]
+        for(const term of terms){
+          const params=new URLSearchParams({name__search:term,limit:'30',format:'json'})
+          const response=await fetch('https://wger.de/api/v2/exerciseinfo/?'+params.toString(),{signal:controller.signal,headers:{Accept:'application/json'}})
+          if(!response.ok) continue
+          const payload=await response.json()
+          records=payload.results||[]
+          if(records.length) break
+        }
         const scored=records.map((item:any)=>{
           const translations=Array.isArray(item.translations)?item.translations:[]
           const names=translations.map((t:any)=>normalize(String(t.name||''))).filter(Boolean)
-          const best=Math.max(0,...names.map((name:string)=>candidates.reduce((score,candidate)=>Math.max(score,name===candidate?100:name.includes(candidate)||candidate.includes(name)?65:0),0)))
+          const best=Math.max(0,...names.map((name:string)=>wanted===name?100:name.includes(wanted)||wanted.includes(name)?65:0))
           return {item,score:best}
-        }).filter((x:any)=>x.score>0).sort((a:any,b:any)=>b.score-a.score)
+        }).sort((a:any,b:any)=>b.score-a.score)
         const match=scored[0]?.item
         const image=match?.images?.find((img:any)=>img.is_main)?.image||match?.images?.[0]?.image
         const translation=(match?.translations||[]).find((t:any)=>t.language===2)||(match?.translations||[])[0]
