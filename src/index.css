@@ -222,3 +222,22 @@ td b{color:#138b66}
 .manual-form-grid input{box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:11px 12px;border:1px solid #d8e9e1;border-radius:11px;background:#f6faf8;color:#173431;font:500 14px 'DM Sans'}
 .manual-form-grid input:focus{outline:none;border-color:#159b70;box-shadow:0 0 0 3px #159b7017}
 @media(max-width:650px){.manual-form-grid{grid-template-columns:1fr}.manual-form-grid label:first-child{grid-column:auto}.day-delete-btn{width:34px;flex-basis:34px}.day-select-wrap .day-select{padding-right:8px}}
+
+
+/* Refined manual day modal and full-width create control */
+.modal{box-sizing:border-box!important;width:min(560px,calc(100vw - 28px))!important;max-height:calc(100dvh - 40px)!important;overflow-y:auto!important;padding:24px!important;background:#fff!important;border:1px solid #dcebe5!important;border-radius:22px!important;color:#193a33!important}
+.modal .modal-head{align-items:flex-start!important;gap:14px!important;margin-bottom:18px!important}
+.modal .modal-head>div{min-width:0!important;flex:1!important}
+.modal .modal-head h2{font-size:clamp(20px,5vw,27px)!important;line-height:1.2!important;color:#193a33!important}
+.modal .modal-subtitle{font-size:13px!important;line-height:1.55!important;color:#71847f!important;margin:8px 0 0!important}
+.modal .close-btn{width:42px!important;height:42px!important;flex:0 0 42px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:#edf8f3!important;color:#648078!important}
+.modal .manual-form-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:15px!important;margin:22px 0!important;width:100%!important}
+.modal .manual-form-grid label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;width:100%!important;min-width:0!important;color:#71847f!important;font-size:12px!important;font-weight:700!important}
+.modal .manual-form-grid label:first-child{grid-column:auto!important}
+.modal .manual-form-grid input{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;height:48px!important;padding:0 13px!important;border:1px solid #dcebe5!important;border-radius:11px!important;background:#f6faf8!important;color:#193a33!important;font:500 14px 'DM Sans',sans-serif!important}
+.modal .primary-btn.full-btn{width:100%!important;min-height:54px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:13px!important}
+.add-day-btn{grid-column:1/-1!important;width:100%!important;min-height:52px!important;padding:12px 16px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:9px!important;border:1px dashed #9ed8c0!important;border-radius:13px!important;background:#eaf8f1!important;color:#128b67!important;font:700 13px 'DM Sans',sans-serif!important;white-space:normal!important}
+.day-select-wrap{width:100%!important;min-width:0!important}
+.day-select-wrap .day-select{width:100%!important}
+.day-delete-btn{min-height:44px!important;align-self:center!important}
+@media(max-width:650px){.modal{padding:20px!important}.modal .manual-form-grid{grid-template-columns:minmax(0,1fr)!important}.day-list{grid-template-columns:1fr 1fr!important}.add-day-btn{grid-column:1/-1!important}}
