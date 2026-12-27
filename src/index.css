@@ -270,3 +270,35 @@ td b{color:#138b66}
 .danger-btn{border:0;border-radius:11px;background:#c65d55;color:white;font-size:12px;font-weight:800;padding:12px}
 .empty-routines{width:100%}
 @media(max-width:650px){.modal-backdrop{padding:14px 12px calc(110px + env(safe-area-inset-bottom))!important}.modal{padding:20px!important;max-height:calc(100dvh - 150px)!important}.confirm-delete-actions{flex-direction:column-reverse}.day-list{display:flex!important;grid-template-columns:1fr!important}}
+
+
+/* Workout progress charts and circuit-first exercise layout */
+.workout-analytics{margin:18px 0 22px;padding:18px;border:1px solid #dcebe5;border-radius:18px;background:#fff;box-shadow:0 5px 18px #183e3208}
+.workout-analytics-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.workout-analytics-head h2{margin:6px 0 0;font:600 19px 'Space Grotesk';color:#173b34}
+.workout-total{font-size:11px;font-weight:800;color:#159b70;background:#eaf8f2;padding:8px 11px;border-radius:20px;white-space:nowrap}
+.daily-progress-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;align-items:end;min-height:135px;padding:10px 4px 4px;border-bottom:1px solid #e6efeb}
+.daily-progress-column{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0;height:120px}
+.daily-progress-value{font-size:9px;font-weight:800;color:#159b70}
+.daily-progress-track{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:30px;height:82px;background:#edf4f1;border-radius:9px;overflow:hidden}
+.daily-progress-track i{display:block;width:100%;min-height:4px;border-radius:8px;background:linear-gradient(180deg,#57b9e7,#258fc4);transition:height .25s ease}
+.daily-progress-column b{font-size:10px;color:#627a72}
+.weekly-progress-list{display:grid;gap:12px;margin-top:17px}
+.weekly-progress-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center}
+.weekly-progress-row>div:first-child{display:grid;gap:3px;min-width:0}
+.weekly-progress-row b{font-size:11px;color:#173b34}
+.weekly-progress-row small{font-size:10px;color:#718780}
+.weekly-progress-row strong{font-size:12px;color:#168e6b}
+.weekly-progress-track{grid-column:1/-1;width:100%;height:7px;background:#e9f1ed;border-radius:10px;overflow:hidden}
+.weekly-progress-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#56b8e8,#2697d0)}
+.circuit-stack{display:grid;gap:15px;margin-top:17px}
+.circuit-card{overflow:hidden;border:1px solid #dcebe5;border-radius:16px;background:#fbfdfc}
+.circuit-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;background:#edf8f3;border-bottom:1px solid #dcebe5}
+.circuit-kicker{display:block;margin-bottom:4px;font-size:9px;font-weight:800;letter-spacing:1.2px;color:#159b70}
+.circuit-card-head h3{margin:0;font:600 16px 'Space Grotesk';color:#173b34}
+.circuit-count{flex:0 0 auto;padding:6px 9px;border-radius:20px;background:#fff;color:#698078;font-size:10px;font-weight:700}
+.circuit-card .exercise-list{padding:0 14px}
+.circuit-card .exercise-card{border-bottom:1px solid #e7efeb}
+.circuit-card .exercise-card:last-child{border-bottom:0}
+.circuit-card .exercise-info small{font-size:10px}
+@media(max-width:650px){.workout-analytics{padding:14px;margin:14px 0 18px}.workout-analytics-head{align-items:flex-start;flex-direction:column;gap:8px}.daily-progress-chart{gap:5px}.daily-progress-track{max-width:26px;height:72px}.daily-progress-column{height:108px}.circuit-stack{gap:12px}.circuit-card-head{padding:12px}.circuit-card-head h3{font-size:14px}.circuit-count{font-size:9px}.circuit-card .exercise-list{padding:0 10px}}
