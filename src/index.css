@@ -110,3 +110,25 @@ td b{color:#138b66}
 .exercise-detail-actions{display:flex;gap:10px;margin-top:18px}
 .exercise-detail-actions>*{flex:1;justify-content:center}
 @media(max-width:650px){.exercise-detail-screen{padding:14px;border-radius:18px}.exercise-detail-hero{height:190px}.exercise-card{padding:10px;gap:10px}.exercise-thumb{width:55px;height:55px;flex-basis:55px}.exercise-card .exercise-info b{font-size:12px}.set-table-head,.set-row{grid-template-columns:34px 1fr 1fr 34px;gap:6px;padding:9px 7px}.set-table-head{font-size:7px}.set-row input{font-size:12px;padding:10px 3px}.set-done{width:30px;height:30px}.exercise-detail-actions{flex-direction:column}.exercise-detail-title h2{font-size:20px}}
+
+
+/* Progress dashboard: editable records and short-term goals */
+.short-goal-card,.recommendation-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;margin:18px 0;border:1px solid #dcece5;border-radius:18px;background:#fff;box-shadow:0 4px 16px #183e3209}
+.short-goal-card h3{margin:8px 0 4px;color:#173431;font:700 19px 'Space Grotesk'}
+.short-goal-card p,.recommendation-card p{margin:0;color:#71847f;font-size:12px;line-height:1.55}
+.short-goal-card .secondary-btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.recommendation-card{justify-content:flex-start;background:linear-gradient(120deg,#e8f7f1,#f8fcfa);border-color:#d6eee3}
+.recommendation-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#d2f0e3;color:#128b66}
+.recommendation-card b{display:block;margin-bottom:5px;color:#173d32;font-size:13px}
+.measurement-cadence{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 26px}
+.measurement-cadence span{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:20px;background:#e9f7f1;color:#138760;font-size:11px;font-weight:700}
+.edit-record-btn{width:32px;height:32px;border:1px solid #cfe7dd;border-radius:9px;background:#eff8f4;color:#138b66;display:inline-grid;place-items:center}
+.date-field{display:grid;gap:7px;margin:8px 0 14px;color:#71847f;font-size:11px;font-weight:700}
+.date-field input{border:1px solid #dce9e4;border-radius:10px;padding:11px;background:#f8fbfa;color:#173431}
+.goal-modal-intro{font-size:12px;line-height:1.55;color:#71847f}
+.goal-suggestion{display:grid;gap:7px;padding:14px;margin:14px 0;border-radius:13px;background:#edf8f3;color:#173d32}
+.goal-suggestion b{font-size:11px}
+.goal-suggestion strong{font:700 24px 'Space Grotesk';color:#128b66}
+.goal-suggestion span{font-size:10px;color:#6b8178}
+.goal-suggestion .text-btn{justify-self:start}
+@media(max-width:650px){.short-goal-card{align-items:flex-start;flex-direction:column;padding:16px}.short-goal-card .secondary-btn{width:100%;justify-content:center}.recommendation-card{align-items:flex-start;padding:14px}.progress-overview{grid-template-columns:1fr 1fr}.progress-overview .progress-tile:last-child{grid-column:1/-1}.table-scroll{overflow-x:auto}.table-scroll table{min-width:850px}}
