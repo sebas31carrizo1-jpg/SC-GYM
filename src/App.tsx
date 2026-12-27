@@ -91,7 +91,7 @@ export default function App() {
   const completedCount = done.length
   const dayGroups = Array.from({length:Math.ceil(days.length/7)},(_,groupIndex)=>({title:groupIndex===0?'Días 1–7':`Días ${groupIndex*7+1}–${Math.min(days.length,groupIndex*7+7)}`,items:days.slice(groupIndex*7,groupIndex*7+7)}))
   const toggleDayDone = (title:string) => { const next = done.includes(title) ? done.filter(x=>x!==title) : [...done,title]; setDone(next); localStorage.setItem('scgym-done',JSON.stringify(next)) }
-  const deleteMeasurement = (index:number) => { const next=logs.filter((_,i)=>i!==index); saveLogs(next.length?next:initialLog) }
+  const deleteMeasurement = (index:number) => { if (!window.confirm('¿Querés borrar esta medición? Esta acción no se puede deshacer.')) return; const next=logs.filter((_,i)=>i!==index); saveLogs(next) }
   const current = days[selectedDay] ?? days[0] ?? initialDays[0]
   const activeExercise = selectedExercise === null ? null : current?.exercises[selectedExercise] ?? null
 
