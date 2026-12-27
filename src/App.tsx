@@ -57,8 +57,8 @@ const read = <T,>(key: string, fallback: T): T => { try { const v = localStorage
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('Inicio')
-  const [days, setDays] = useState<WorkoutDay[]>(() => read('scgym-days', initialDays))
-  const [logs, setLogs] = useState<Log[]>(() => read('scgym-logs', initialLog))
+  const [days, setDays] = useState<WorkoutDay[]>(() => { const saved = read<WorkoutDay[]>('scgym-days', initialDays); return Array.isArray(saved) && saved.length && saved.every(d => d && Array.isArray(d.exercises)) ? saved : initialDays })
+  const [logs, setLogs] = useState<Log[]>(() => { const saved = read<Log[]>('scgym-logs', initialLog); return Array.isArray(saved) && saved.length && saved.every(l => l && Number.isFinite(Number(l.weight))) ? saved : initialLog })
   const [selectedDay, setSelectedDay] = useState(0)
   const [selectedExercise, setSelectedExercise] = useState<number | null>(null)
   const [exerciseLookup, setExerciseLookup] = useState<{image?:string; description?:string; source?:string; loading:boolean}>({loading:false})
@@ -72,7 +72,7 @@ export default function App() {
   const [thigh, setThigh] = useState('')
   const [done, setDone] = useState<string[]>([])
   const [csvMessage, setCsvMessage] = useState('')
-  const latest = logs[logs.length - 1]
+  const latest = logs[logs.length - 1] ?? initialLog[0]
   const startWeight = logs[0]?.weight ?? 85
   const delta = latest.weight - startWeight
   const bmi = (latest.weight / (1.68 * 1.68)).toFixed(1)
@@ -80,7 +80,7 @@ export default function App() {
   const saveLogs = (next: Log[]) => { setLogs(next); localStorage.setItem('scgym-logs', JSON.stringify(next)) }
   const saveDays = (next: WorkoutDay[]) => { setDays(next); localStorage.setItem('scgym-days', JSON.stringify(next)) }
   const completedCount = done.length
-  const current = days[selectedDay]
+  const current = days[selectedDay] ?? days[0] ?? initialDays[0]
   const activeExercise = selectedExercise === null ? null : current?.exercises[selectedExercise] ?? null
 
   useEffect(() => {
