@@ -302,3 +302,5 @@ td b{color:#138b66}
 .circuit-card .exercise-card:last-child{border-bottom:0}
 .circuit-card .exercise-info small{font-size:10px}
 @media(max-width:650px){.workout-analytics{padding:14px;margin:14px 0 18px}.workout-analytics-head{align-items:flex-start;flex-direction:column;gap:8px}.daily-progress-chart{gap:5px}.daily-progress-track{max-width:26px;height:72px}.daily-progress-column{height:108px}.circuit-stack{gap:12px}.circuit-card-head{padding:12px}.circuit-card-head h3{font-size:14px}.circuit-count{font-size:9px}.circuit-card .exercise-list{padding:0 10px}}
+
+.routine-date-editor{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 7px;color:var(--muted);font-size:12px}.routine-date-editor input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface,#fff);color:var(--ink);font:inherit;min-height:38px;max-width:100%}.daily-progress-track i,.weekly-progress-track i{transition:height .25s ease,width .25s ease}
