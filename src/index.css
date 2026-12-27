@@ -157,3 +157,35 @@ td b{color:#138b66}
 .goal-suggestion strong{font:700 24px 'Space Grotesk';color:#128b66;white-space:nowrap}
 .goal-suggestion .text-btn{flex:1 0 100%;justify-self:auto;text-align:left;border:0;background:transparent;color:#128b66;font-size:11px;font-weight:800;padding:4px 0}
 @media(max-width:650px){.modal-backdrop{padding:12px;align-items:center}.modal{padding:19px!important;border-radius:19px!important;max-height:84dvh}.modal-head h2{font-size:21px}.modal .form-grid{gap:12px 10px}.modal .form-grid input{font-size:16px;min-height:45px}.goal-suggestion{gap:9px;padding:13px}.goal-suggestion strong{font-size:22px}}
+
+
+/* Home: greeting, sky-blue goal progress, day-numbered plan */
+.home-welcome{margin-bottom:22px}
+.home-welcome h1{margin:0;font-size:clamp(34px,5vw,48px)}
+.home-metrics{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:14px}
+.home-metrics .hero-card{min-height:250px}
+.home-metrics .hero-progress .progress-track{background:#dceef8}
+.home-metrics .hero-progress .progress-track i{background:linear-gradient(90deg,#56b8e8,#2697d0)!important}
+.home-metrics .hero-progress>div:first-child b{color:#268fc5}
+.bmi-hero-card{background:linear-gradient(145deg,#eaf7fc,#f6fbfd)!important;border-color:#d6edf8!important;color:#173431!important}
+.bmi-hero-card .weight-number{color:#173c4b}
+.bmi-hero-card .weight-number small{color:#5d8798}
+.bmi-hero-card>p{color:#718a93;font-size:12px;margin:12px 0 8px}
+.bmi-note{display:inline-block;color:#287fa3;background:#dff1f8;padding:7px 10px;border-radius:9px;font-size:10px;font-weight:700}
+.plan-progress-groups{display:grid;gap:16px;margin:14px 0 28px}
+.plan-progress-group{padding:16px;border:1px solid #dcece5;border-radius:18px;background:#fff;box-shadow:0 4px 14px #183e3208}
+.plan-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.plan-progress-heading b{font-size:9px;letter-spacing:1.1px;color:#159b70}
+.plan-progress-heading span{font-size:11px;font-weight:700;color:#6f827b}
+.plan-day-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.plan-day-card{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;padding:11px;border:1px solid #e0ece7;border-radius:13px;background:#fbfdfc;color:#173431}
+.plan-day-card.completed{background:#eaf8f2;border-color:#a9dec7}
+.plan-day-number{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#e3f3ec;color:#148d68;font:700 14px 'Space Grotesk'}
+.plan-day-copy{display:grid;gap:3px;min-width:0;flex:1}
+.plan-day-copy b{font-size:11px}
+.plan-day-copy small{font-size:9px;color:#748783;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-day-check{color:#159b70;font-size:17px;font-weight:800}
+.record-actions{display:flex;align-items:center;gap:6px}
+.delete-record-btn{width:32px;height:32px;display:inline-grid;place-items:center;border:1px solid #f0d9d6;border-radius:9px;background:#fff5f4;color:#c56a61;flex:0 0 auto}
+.history-item .delete-record-btn{margin-left:8px}
+@media(max-width:650px){.home-metrics{grid-template-columns:1fr}.home-metrics .hero-card{min-height:0}.plan-progress-group{padding:12px}.plan-day-grid{grid-template-columns:1fr 1fr;gap:7px}.plan-day-card{padding:9px;gap:7px}.plan-day-number{width:29px;height:29px;flex-basis:29px}.plan-day-copy b{font-size:10px}.plan-day-copy small{font-size:8px}.record-actions{gap:4px}.delete-record-btn,.edit-record-btn{width:29px;height:29px}}
