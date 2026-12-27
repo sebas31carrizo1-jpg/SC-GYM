@@ -120,7 +120,7 @@ export default function App() {
     const timer = window.setTimeout(async () => {
       try {
         // Buscar por nombre en la API pública de wger, sin depender del endpoint antiguo /exercise/search.
-        const normalize = (value:string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim()
+        const normalize = (value:string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim()
         const wanted = normalize(query)
         const aliases:Record<string,string[]> = {
           'caminata del granjero con mancuernas':['farmers walk','farmer walk','dumbbell farmers walk'],
@@ -227,15 +227,15 @@ export default function App() {
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
-      const source=String(reader.result||'').replace(/^\\uFEFF/,'')
+      const source=String(reader.result||'').replace(/^\uFEFF/,'')
       const parseLine=(line:string) => {
         const cells:string[]=[];let value='';let quoted=false
         for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++}else quoted=!quoted}else if(ch===','&&!quoted){cells.push(value.trim());value=''}else value+=ch}
         cells.push(value.trim());return cells
       }
-      const lines=source.split(/\\r?\\n/).filter(line=>line.trim())
+      const lines=source.split(/\r?\n/).filter(line=>line.trim())
       if(lines.length<2){setCsvMessage('El CSV no contiene ejercicios.');return}
-      const headers=parseLine(lines[0]).map(h=>h.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''))
+      const headers=parseLine(lines[0]).map(h=>h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''))
       const col=(names:string[],fallback:number) => {const idx=headers.findIndex(h=>names.includes(h));return idx>=0?idx:fallback}
       const dayCol=col(['dia','dia_entrenamiento','day'],0)
       const circuitCol=col(['circuito','circuit','bloque','nombre_circuito'],1)
