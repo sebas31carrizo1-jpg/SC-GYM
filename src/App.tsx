@@ -3,7 +3,8 @@ import { Activity, BarChart3, CalendarDays, ChevronRight, CircleUserRound, Dumbb
 
 type Tab = 'Inicio' | 'Rutinas' | 'Progreso' | 'Historial' | 'Perfil'
 type Log = { date: string; weight: number; waist: number; abdomen: number; chest: number; neck: number; arm: number; thigh: number }
-type SetEntry = { reps: string; weight: string; done: boolean };\ntype Exercise = { name: string; sets: number; reps: string; rest: number; focus: string; entries?: SetEntry[]; imageUrl?: string; description?: string; sourceUrl?: string }
+type SetEntry = { reps: string; weight: string; done: boolean };
+type Exercise = { name: string; sets: number; reps: string; rest: number; focus: string; entries?: SetEntry[]; imageUrl?: string; description?: string; sourceUrl?: string }
 type WorkoutDay = { title: string; subtitle: string; level: string; exercises: Exercise[] }
 
 const initialDays: WorkoutDay[] = [
@@ -58,7 +59,9 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('Inicio')
   const [days, setDays] = useState<WorkoutDay[]>(() => read('scgym-days', initialDays))
   const [logs, setLogs] = useState<Log[]>(() => read('scgym-logs', initialLog))
-  const [selectedDay, setSelectedDay] = useState(0)\n  const [selectedExercise, setSelectedExercise] = useState<number | null>(null)\n  const [exerciseLookup, setExerciseLookup] = useState<{image?:string; description?:string; source?:string; loading:boolean}>({loading:false})
+  const [selectedDay, setSelectedDay] = useState(0)
+  const [selectedExercise, setSelectedExercise] = useState<number | null>(null)
+  const [exerciseLookup, setExerciseLookup] = useState<{image?:string; description?:string; source?:string; loading:boolean}>({loading:false})
   const [modal, setModal] = useState(false)
   const [weight, setWeight] = useState('')
   const [waist, setWaist] = useState('')
@@ -77,7 +80,44 @@ export default function App() {
   const saveLogs = (next: Log[]) => { setLogs(next); localStorage.setItem('scgym-logs', JSON.stringify(next)) }
   const saveDays = (next: WorkoutDay[]) => { setDays(next); localStorage.setItem('scgym-days', JSON.stringify(next)) }
   const completedCount = done.length
-  const current = days[selectedDay]\n  const activeExercise = selectedExercise === null ? null : current?.exercises[selectedExercise] ?? null\n\n  useEffect(() => {\n    if (!activeExercise) { setExerciseLookup({loading:false}); return }\n    const controller = new AbortController()\n    const query = activeExercise.name.trim()\n    if (!query) return\n    setExerciseLookup({loading:true})\n    const timer = window.setTimeout(async () => {\n      try {\n        const search = await fetch('https://wger.de/api/v2/exercise/search/?term=' + encodeURIComponent(query) + '&language=english&format=json', {signal:controller.signal})\n        const searchData = await search.json()\n        const id = searchData?.suggestions?.[0]?.data?.id\n        if (!id) { setExerciseLookup({loading:false}); return }\n        const detail = await fetch('https://wger.de/api/v2/exerciseinfo/' + id + '/?format=json', {signal:controller.signal})\n        const data = await detail.json()\n        const translation = (data.translations || []).find((t:any) => t.language === 2) || (data.translations || [])[0]\n        const image = data.images?.[0]?.image\n        const info = {image, description: String(translation?.description || '').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim(), source:'https://wger.de/exercise/' + id + '/view-base', loading:false}\n        setExerciseLookup(info)\n        updateExercise(selectedExercise!, {imageUrl:image || '', description:info.description, sourceUrl:info.source})\n      } catch (error) { if (!controller.signal.aborted) setExerciseLookup({loading:false}) }\n    }, 650)\n    return () => { window.clearTimeout(timer); controller.abort() }\n  }, [activeExercise?.name, selectedExercise, selectedDay]);\n\n  function updateExercise(index:number, patch:Partial<Exercise>) {\n    const next = days.map((day,i) => i === selectedDay ? {...day, exercises:day.exercises.map((ex,j) => j === index ? {...ex,...patch} : ex)} : day)\n    saveDays(next)\n  }\n  function updateSet(index:number, field:keyof SetEntry, value:string|boolean) {\n    if (selectedExercise === null || !activeExercise) return\n    const entries = Array.from({length:activeExercise.sets},(_,i)=>activeExercise.entries?.[i] || {reps:activeExercise.reps,weight:'',done:false})\n    entries[index] = {...entries[index], [field]:value}\n    updateExercise(selectedExercise,{entries})\n  }\n  function addSet() { if (selectedExercise !== null && activeExercise) updateExercise(selectedExercise,{sets:activeExercise.sets+1,entries:[...(activeExercise.entries || []),{reps:activeExercise.reps,weight:'',done:false}]}) }
+  const current = days[selectedDay]
+  const activeExercise = selectedExercise === null ? null : current?.exercises[selectedExercise] ?? null
+
+  useEffect(() => {
+    if (!activeExercise) { setExerciseLookup({loading:false}); return }
+    const controller = new AbortController()
+    const query = activeExercise.name.trim()
+    if (!query) return
+    setExerciseLookup({loading:true})
+    const timer = window.setTimeout(async () => {
+      try {
+        const search = await fetch('https://wger.de/api/v2/exercise/search/?term=' + encodeURIComponent(query) + '&language=english&format=json', {signal:controller.signal})
+        const searchData = await search.json()
+        const id = searchData?.suggestions?.[0]?.data?.id
+        if (!id) { setExerciseLookup({loading:false}); return }
+        const detail = await fetch('https://wger.de/api/v2/exerciseinfo/' + id + '/?format=json', {signal:controller.signal})
+        const data = await detail.json()
+        const translation = (data.translations || []).find((t:any) => t.language === 2) || (data.translations || [])[0]
+        const image = data.images?.[0]?.image
+        const info = {image, description: String(translation?.description || '').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim(), source:'https://wger.de/exercise/' + id + '/view-base', loading:false}
+        setExerciseLookup(info)
+        updateExercise(selectedExercise!, {imageUrl:image || '', description:info.description, sourceUrl:info.source})
+      } catch (error) { if (!controller.signal.aborted) setExerciseLookup({loading:false}) }
+    }, 650)
+    return () => { window.clearTimeout(timer); controller.abort() }
+  }, [activeExercise?.name, selectedExercise, selectedDay]);
+
+  function updateExercise(index:number, patch:Partial<Exercise>) {
+    const next = days.map((day,i) => i === selectedDay ? {...day, exercises:day.exercises.map((ex,j) => j === index ? {...ex,...patch} : ex)} : day)
+    saveDays(next)
+  }
+  function updateSet(index:number, field:keyof SetEntry, value:string|boolean) {
+    if (selectedExercise === null || !activeExercise) return
+    const entries = Array.from({length:activeExercise.sets},(_,i)=>activeExercise.entries?.[i] || {reps:activeExercise.reps,weight:'',done:false})
+    entries[index] = {...entries[index], [field]:value}
+    updateExercise(selectedExercise,{entries})
+  }
+  function addSet() { if (selectedExercise !== null && activeExercise) updateExercise(selectedExercise,{sets:activeExercise.sets+1,entries:[...(activeExercise.entries || []),{reps:activeExercise.reps,weight:'',done:false}]}) }
   const weekVolume = useMemo(() => days.reduce((n, d) => n + d.exercises.length, 0), [days])
 
   function addMeasurement(e: React.FormEvent) {
