@@ -1,0 +1,155 @@
+import { useMemo, useState } from 'react'
+import { Activity, BarChart3, CalendarDays, ChevronRight, CircleUserRound, Dumbbell, Flame, History, Plus, Scale, Target, Timer, TrendingDown, Upload, Weight, X } from 'lucide-react'
+
+type Tab = 'Inicio' | 'Rutinas' | 'Progreso' | 'Historial' | 'Perfil'
+type Log = { date: string; weight: number; waist: number; abdomen: number; chest: number; neck: number; arm: number; thigh: number }
+type Exercise = { name: string; sets: number; reps: string; rest: number; focus: string }
+type WorkoutDay = { title: string; subtitle: string; level: string; exercises: Exercise[] }
+
+const initialDays: WorkoutDay[] = [
+  { title: 'Día 1', subtitle: 'Full body · Fuerza', level: 'INTENSIDAD MEDIA', exercises: [
+    { name: 'Sentadilla goblet', sets: 3, reps: '12', rest: 60, focus: 'Piernas' },
+    { name: 'Press de pecho con mancuernas', sets: 3, reps: '10', rest: 60, focus: 'Pecho' },
+    { name: 'Remo con mancuerna', sets: 3, reps: '12', rest: 60, focus: 'Espalda' },
+    { name: 'Peso muerto rumano', sets: 3, reps: '10', rest: 75, focus: 'Cadena posterior' },
+    { name: 'Plancha', sets: 3, reps: '30 seg', rest: 45, focus: 'Core' },
+  ]},
+  { title: 'Día 2', subtitle: 'Funcional · Resistencia', level: 'INTENSIDAD ALTA', exercises: [
+    { name: 'Thruster con mancuernas', sets: 3, reps: '12', rest: 60, focus: 'Full body' },
+    { name: 'Peso muerto con barra', sets: 3, reps: '10', rest: 75, focus: 'Piernas y espalda' },
+    { name: 'Press militar', sets: 3, reps: '10', rest: 60, focus: 'Hombros' },
+    { name: 'Remo renegado', sets: 3, reps: '8 por lado', rest: 60, focus: 'Core y espalda' },
+  ]},
+  { title: 'Día 3', subtitle: 'Recuperación activa', level: 'BAJA INTENSIDAD', exercises: [
+    { name: 'Caminata en cinta', sets: 1, reps: '20 min', rest: 0, focus: 'Cardio' },
+    { name: 'Movilidad de cadera y hombros', sets: 2, reps: '8 min', rest: 30, focus: 'Movilidad' },
+    { name: 'Dead bug', sets: 3, reps: '10 por lado', rest: 40, focus: 'Core' },
+  ]},
+  { title: 'Día 4', subtitle: 'Full body · Potencia', level: 'INTENSIDAD MEDIA', exercises: [
+    { name: 'Peso muerto con kettlebell', sets: 3, reps: '12', rest: 60, focus: 'Piernas' },
+    { name: 'Push press con barra', sets: 3, reps: '8', rest: 75, focus: 'Hombros' },
+    { name: 'Jalón al pecho', sets: 3, reps: '12', rest: 60, focus: 'Espalda' },
+    { name: 'Press de piso con mancuernas', sets: 3, reps: '12', rest: 60, focus: 'Pecho' },
+    { name: 'Russian twist con disco', sets: 3, reps: '16', rest: 45, focus: 'Core' },
+  ]},
+  { title: 'Día 5', subtitle: 'Cross training · Circuito', level: 'INTENSIDAD ALTA', exercises: [
+    { name: 'Swing con mancuerna', sets: 3, reps: '15', rest: 45, focus: 'Full body' },
+    { name: 'Zancada atrás con mancuernas', sets: 3, reps: '10 por lado', rest: 60, focus: 'Piernas' },
+    { name: 'Flexiones', sets: 3, reps: '10', rest: 45, focus: 'Pecho y brazos' },
+    { name: 'Cargada colgante con mancuerna', sets: 3, reps: '8 por lado', rest: 60, focus: 'Potencia' },
+  ]},
+  { title: 'Día 6', subtitle: 'Full body · Volumen', level: 'INTENSIDAD MEDIA', exercises: [
+    { name: 'Sentadilla con barra', sets: 3, reps: '10', rest: 75, focus: 'Piernas' },
+    { name: 'Remo con barra', sets: 3, reps: '10', rest: 60, focus: 'Espalda' },
+    { name: 'Press inclinado con mancuernas', sets: 3, reps: '10', rest: 60, focus: 'Pecho' },
+    { name: 'Elevaciones laterales', sets: 3, reps: '12', rest: 45, focus: 'Hombros' },
+    { name: 'Crunch con disco', sets: 3, reps: '15', rest: 45, focus: 'Core' },
+  ]},
+  { title: 'Día 7', subtitle: 'Descanso y movilidad', level: 'RECUPERACIÓN', exercises: [
+    { name: 'Bicicleta suave o caminata', sets: 1, reps: '20 min', rest: 0, focus: 'Recuperación' },
+    { name: 'Estiramientos generales', sets: 1, reps: '10 min', rest: 0, focus: 'Movilidad' },
+  ]},
+]
+
+const initialLog: Log[] = [{ date: '2026-11-15', weight: 85, waist: 90, abdomen: 95, chest: 97, neck: 37, arm: 34, thigh: 65 }]
+const read = <T,>(key: string, fallback: T): T => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) as T : fallback } catch { return fallback } }
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('Inicio')
+  const [days, setDays] = useState<WorkoutDay[]>(() => read('scgym-days', initialDays))
+  const [logs, setLogs] = useState<Log[]>(() => read('scgym-logs', initialLog))
+  const [selectedDay, setSelectedDay] = useState(0)
+  const [modal, setModal] = useState(false)
+  const [weight, setWeight] = useState('')
+  const [waist, setWaist] = useState('')
+  const [abdomen, setAbdomen] = useState('')
+  const [chest, setChest] = useState('')
+  const [neck, setNeck] = useState('')
+  const [arm, setArm] = useState('')
+  const [thigh, setThigh] = useState('')
+  const [done, setDone] = useState<string[]>([])
+  const [csvMessage, setCsvMessage] = useState('')
+  const latest = logs[logs.length - 1]
+  const startWeight = logs[0]?.weight ?? 85
+  const delta = latest.weight - startWeight
+  const bmi = (latest.weight / (1.68 * 1.68)).toFixed(1)
+  const progress = Math.min(100, Math.max(0, ((85 - latest.weight) / 10) * 100))
+  const saveLogs = (next: Log[]) => { setLogs(next); localStorage.setItem('scgym-logs', JSON.stringify(next)) }
+  const saveDays = (next: WorkoutDay[]) => { setDays(next); localStorage.setItem('scgym-days', JSON.stringify(next)) }
+  const completedCount = done.length
+  const current = days[selectedDay]
+  const weekVolume = useMemo(() => days.reduce((n, d) => n + d.exercises.length, 0), [days])
+
+  function addMeasurement(e: React.FormEvent) {
+    e.preventDefault()
+    const entry: Log = { date: new Date().toISOString().slice(0, 10), weight: Number(weight), waist: Number(waist), abdomen: Number(abdomen), chest: Number(chest), neck: Number(neck), arm: Number(arm), thigh: Number(thigh) }
+    if (!entry.weight || !entry.waist || !entry.abdomen) return
+    saveLogs([...logs, entry].sort((a,b) => a.date.localeCompare(b.date)))
+    setModal(false); setWeight(''); setWaist(''); setAbdomen(''); setChest(''); setNeck(''); setArm(''); setThigh('')
+  }
+
+  function importCsv(file?: File) {
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const lines = String(reader.result).split(/\r?\n/).filter(Boolean)
+      const rows = lines.slice(1).map(line => line.split(',').map(s => s.trim().replace(/^"|"$/g, '')))
+      const next = [...days]
+      let added = 0
+      rows.forEach(r => {
+        if (r.length < 5) return
+        const dayName = r[0] || 'Día nuevo'
+        const circuit = r[1] || 'Circuito'
+        let day = next.find(d => d.title.toLowerCase() === dayName.toLowerCase())
+        if (!day) { day = { title: dayName, subtitle: 'Rutina importada', level: 'PERSONALIZADA', exercises: [] }; next.push(day) }
+        day.exercises.push({ name: r[2], sets: Number(r[3]) || 3, reps: r[4] || '10', rest: Number(r[5]) || 60, focus: circuit })
+        added++
+      })
+      saveDays(next); setCsvMessage(added ? `Se importaron ${added} ejercicios.` : 'No se encontraron filas válidas.')
+    }
+    reader.readAsText(file)
+  }
+
+  return <div className="app-shell">
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-mark">SC</div><div><strong>SC-GYM</strong><span>YOUR EVOLUTION</span></div></div>
+      <div className="side-label">MENÚ PRINCIPAL</div>
+      <nav>{(['Inicio','Rutinas','Progreso','Historial','Perfil'] as Tab[]).map((item, i) => {
+        const Icon = [Activity, Dumbbell, BarChart3, History, CircleUserRound][i]
+        return <button key={item} className={tab === item ? 'nav-item active' : 'nav-item'} onClick={() => setTab(item)}><Icon size={18}/>{item}</button>
+      })}</nav>
+      <div className="sidebar-bottom"><div className="goal-mini"><Target size={18}/><span>PRIMER OBJETIVO</span><b>75 kg</b><div className="progress-track"><i style={{width: progress + '%'}}/></div><small>{Math.max(0, latest.weight - 75).toFixed(1)} kg restantes</small></div><span className="version">SC-GYM · BETA 0.1</span></div>
+    </aside>
+    <main className="main-area">
+      <header className="topbar"><div className="mobile-brand"><div className="brand-mark">SC</div><b>SC-GYM</b></div><div className="top-date"><span className="live-dot"/> TU ESPACIO DE ENTRENAMIENTO</div><button className="avatar" onClick={() => setTab('Perfil')}>S</button></header>
+      <div className="page-content">
+        {tab === 'Inicio' && <>
+          <div className="welcome-row"><div><div className="eyebrow">PANEL PERSONAL <span> / </span> RESUMEN</div><h1>Vamos por más<span className="lime">.</span></h1><p>La constancia construye resultados. Este es tu progreso.</p></div><button className="primary-btn" onClick={() => setTab('Rutinas')}><Dumbbell size={17}/> Ver entrenamiento <ChevronRight size={16}/></button></div>
+          <div className="hero-grid">
+            <section className="hero-card"><div className="hero-top"><span className="card-kicker">TU PESO ACTUAL</span><span className="tag"><TrendingDown size={13}/> OBJETIVO 75 KG</span></div><div className="weight-number">{latest.weight.toFixed(1)}<small>kg</small></div><div className="weight-foot"><span>Último registro · {new Date(latest.date + 'T12:00:00').toLocaleDateString('es-AR')}</span><span className="lime">{delta > 0 ? '+' : ''}{delta.toFixed(1)} kg desde inicio</span></div><div className="hero-progress"><div><span>CAMINO A TU OBJETIVO</span><b>{progress.toFixed(0)}%</b></div><div className="progress-track"><i style={{width: progress + '%'}}/></div><small>Meta inicial: 75 kg · {Math.max(0, latest.weight - 75).toFixed(1)} kg por delante</small></div></section>
+            <section className="motivation-card"><div className="motif"><Flame size={24}/></div><span className="card-kicker">TU SEMANA</span><h2>El progreso<br/>se entrena.</h2><p>Un día a la vez. Un entrenamiento a la vez.</p><div className="week-dots">{['L','M','X','J','V','S','D'].map((d,i)=><div key={d} className={done.includes(d) ? 'day-dot checked' : 'day-dot'}>{done.includes(d) ? '✓' : d}</div>)}</div><small>{completedCount} días marcados como entrenados</small></section>
+          </div>
+          <div className="section-heading"><div><div className="eyebrow">TUS INDICADORES</div><h2>Estado actual</h2></div><button className="text-btn" onClick={() => setTab('Progreso')}>Ver estadísticas <ChevronRight size={15}/></button></div>
+          <div className="stats-grid">
+            <Stat icon={<Scale/>} label="IMC ESTIMADO" value={bmi} unit="kg/m²" note="Altura configurada: 1,68 m"/>
+            <Stat icon={<Weight/>} label="CINTURA" value={latest.waist} unit="cm" note="Última medición"/>
+            <Stat icon={<Activity/>} label="ABDOMEN" value={latest.abdomen} unit="cm" note="Última medición"/>
+            <Stat icon={<CalendarDays/>} label="EJERCICIOS" value={weekVolume} unit="en la semana" note="Plan de 7 días"/>
+          </div>
+          <div className="section-heading"><div><div className="eyebrow">SIGUIENTE PASO</div><h2>Tu entrenamiento</h2></div><button className="text-btn" onClick={() => setTab('Rutinas')}>Ver los 7 días <ChevronRight size={15}/></button></div>
+          <div className="next-workout"><div className="next-icon"><Dumbbell/></div><div className="next-copy"><span className="card-kicker">PLAN SEMANAL · DÍA 1</span><b>{days[0]?.subtitle ?? 'Rutina personalizada'}</b><small>{days[0]?.exercises.length ?? 0} ejercicios · Full body</small></div><button className="circle-arrow" onClick={() => setTab('Rutinas')}><ChevronRight/></button></div>
+        </>}
+        {tab === 'Rutinas' && <><div className="eyebrow">PLANIFICACIÓN <span>/</span> ENTRENAMIENTO</div><div className="welcome-row"><div><h1>Mis rutinas<span className="lime">.</span></h1><p>Un plan de siete días con cargas e intensidades variables.</p></div><label className="secondary-btn upload-btn"><Upload size={16}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={e => importCsv(e.target.files?.[0])}/></label></div>{csvMessage && <div className="notice">{csvMessage}</div>}<div className="routine-layout"><div className="day-list">{days.map((d,i)=><button key={d.title + i} onClick={() => setSelectedDay(i)} className={selectedDay === i ? 'day-select selected' : 'day-select'}><span>{String(i+1).padStart(2,'0')}</span><div><b>{d.title}</b><small>{d.subtitle}</small></div><ChevronRight size={16}/></button>)}</div><section className="routine-detail"><div className="routine-head"><div><span className="tag">{current.level}</span><h2>{current.title} · {current.subtitle}</h2><p>{current.exercises.length} ejercicios programados</p></div><div className="routine-icon"><Dumbbell size={24}/></div></div><div className="exercise-list">{current.exercises.map((ex,i)=><div className="exercise-row" key={ex.name + i}><div className="exercise-index">{String(i+1).padStart(2,'0')}</div><div className="exercise-info"><b>{ex.name}</b><small>{ex.focus}</small></div><div className="exercise-meta"><b>{ex.sets} × {ex.reps}</b><small><Timer size={12}/> {ex.rest ? ex.rest + ' s pausa' : 'continuo'}</small></div><button className={done.includes(current.title + ex.name) ? 'check-btn checked' : 'check-btn'} onClick={() => setDone(done.includes(current.title + ex.name) ? done.filter(x=>x !== current.title + ex.name) : [...done,current.title + ex.name])}>{done.includes(current.title + ex.name) ? '✓' : '+'}</button></div>)}</div><button className="primary-btn full-btn" onClick={() => { setDone([...done, current.title]); setCsvMessage(current.title + ' marcado como completado. ¡Buen trabajo!') }}> <Activity size={17}/> Finalizar entrenamiento</button></section></div><div className="csv-hint">CSV: <code>dia,circuito,ejercicio,series,repeticiones,descanso_segundos</code></div></>}
+        {tab === 'Progreso' && <><div className="eyebrow">EVOLUCIÓN <span>/</span> MÉTRICAS</div><div className="welcome-row"><div><h1>Tu progreso<span className="lime">.</span></h1><p>Medí tus cambios y compará tus registros en el tiempo.</p></div><button className="primary-btn" onClick={() => setModal(true)}><Plus size={17}/> Nueva medición</button></div><div className="progress-overview"><div className="progress-tile"><span className="card-kicker">PESO ACTUAL</span><b>{latest.weight.toFixed(1)} kg</b><small>Objetivo: 75 kg</small></div><div className="progress-tile"><span className="card-kicker">CAMBIO REGISTRADO</span><b className="lime">{delta > 0 ? '+' : ''}{delta.toFixed(1)} kg</b><small>Desde el primer registro</small></div><div className="progress-tile"><span className="card-kicker">REGISTROS</span><b>{logs.length}</b><small>Mediciones guardadas</small></div></div><div className="section-heading"><div><div className="eyebrow">HISTORIAL CORPORAL</div><h2>Mediciones registradas</h2></div></div><div className="table-card"><div className="table-scroll"><table><thead><tr><th>FECHA</th><th>PESO</th><th>CINTURA</th><th>ABDOMEN</th><th>PECHO</th><th>CUELLO</th><th>BRAZO</th><th>MUSLO</th></tr></thead><tbody>{[...logs].reverse().map((l,i)=><tr key={l.date+i}><td>{new Date(l.date+'T12:00:00').toLocaleDateString('es-AR')}</td><td><b>{l.weight} kg</b></td><td>{l.waist} cm</td><td>{l.abdomen} cm</td><td>{l.chest || '—'}</td><td>{l.neck || '—'}</td><td>{l.arm || '—'}</td><td>{l.thigh || '—'}</td></tr>)}</tbody></table></div></div><p className="disclaimer">El IMC es un indicador orientativo y no mide directamente la composición corporal.</p></>}
+        {tab === 'Historial' && <><div className="eyebrow">ACTIVIDAD <span>/</span> REGISTROS</div><h1>Mi historial<span className="lime">.</span></h1><p className="intro">Tus mediciones y actividad quedan guardadas en este dispositivo.</p><div className="history-list">{logs.slice().reverse().map((l,i)=><div className="history-item" key={l.date+i}><div className="history-icon"><Scale/></div><div><b>Medición corporal</b><small>{new Date(l.date+'T12:00:00').toLocaleDateString('es-AR')}</small></div><strong>{l.weight} kg</strong></div>)}{!logs.length && <p>No hay registros todavía.</p>}</div></>}
+        {tab === 'Perfil' && <><div className="eyebrow">CONFIGURACIÓN <span>/</span> CUENTA</div><h1>Mi perfil<span className="lime">.</span></h1><p className="intro">Configuración inicial de tu espacio SC-GYM.</p><div className="profile-card"><div className="profile-avatar">S</div><div><b>Mi entrenamiento</b><small>Perfil personal · SC-GYM Beta</small></div></div><div className="profile-settings"><div><span>Altura</span><b>168 cm</b></div><div><span>Objetivo inicial</span><b>75 kg</b></div><div><span>Frecuencia de medición</span><b>Peso cada 7 días · Medidas cada 15 días</b></div><div><span>Almacenamiento</span><b>Local en este dispositivo</b></div></div><p className="disclaimer">La sincronización en la nube, registro de usuario y acceso desde varios dispositivos se conectarán en la siguiente etapa mediante Supabase.</p></>}
+      </div>
+      <nav className="mobile-nav">{(['Inicio','Rutinas','Progreso','Historial','Perfil'] as Tab[]).map((item,i)=>{const Icon=[Activity,Dumbbell,BarChart3,History,CircleUserRound][i];return <button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><Icon size={19}/><span>{item}</span></button>})}</nav>
+    </main>
+    {modal && <div className="modal-backdrop" onClick={() => setModal(false)}><form className="modal" onSubmit={addMeasurement} onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">NUEVO REGISTRO</span><h2>Medición corporal</h2></div><button type="button" className="close-btn" onClick={() => setModal(false)}><X/></button></div><div className="form-grid">{[['Peso (kg)',weight,setWeight],['Cintura (cm)',waist,setWaist],['Abdomen (cm)',abdomen,setAbdomen],['Pecho (cm)',chest,setChest],['Cuello (cm)',neck,setNeck],['Brazo (cm)',arm,setArm],['Muslo (cm)',thigh,setThigh]].map(([label,value,setter])=><label key={String(label)}>{String(label)}<input required={['Peso (kg)','Cintura (cm)','Abdomen (cm)'].includes(String(label))} type="number" step="0.1" value={String(value)} onChange={e=>(setter as (v:string)=>void)(e.target.value)}/></label>)}</div><button className="primary-btn full-btn" type="submit">Guardar medición</button></form></div>}
+  </div>
+}
+
+function Stat({icon,label,value,unit,note}:{icon:React.ReactNode;label:string;value:string|number;unit:string;note:string}) {
+  return <div className="stat-card"><div className="stat-icon">{icon}</div><span className="card-kicker">{label}</span><div className="stat-value">{value}<small>{unit}</small></div><p>{note}</p></div>
+}
