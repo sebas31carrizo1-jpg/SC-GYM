@@ -119,19 +119,39 @@ export default function App() {
     setExerciseLookup({loading:true})
     const timer = window.setTimeout(async () => {
       try {
-        const search = await fetch('https://wger.de/api/v2/exercise/search/?term=' + encodeURIComponent(query) + '&language=english&format=json', {signal:controller.signal})
-        const searchData = await search.json()
-        const id = searchData?.suggestions?.[0]?.data?.id
-        if (!id) { setExerciseLookup({loading:false}); return }
-        const detail = await fetch('https://wger.de/api/v2/exerciseinfo/' + id + '/?format=json', {signal:controller.signal})
-        const data = await detail.json()
-        const translation = (data.translations || []).find((t:any) => t.language === 2) || (data.translations || [])[0]
-        const image = data.images?.[0]?.image
-        const info = {image, description: String(translation?.description || '').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim(), source:'https://wger.de/exercise/' + id + '/view-base', loading:false}
+        // wger removed /exercise/search in 2026. Query the expanded public endpoint instead.
+        const params = new URLSearchParams({language:'2', status:'2', limit:'100', format:'json'})
+        const response = await fetch('https://wger.de/api/v2/exerciseinfo/?' + params.toString(), {signal:controller.signal, headers:{Accept:'application/json'}})
+        if (!response.ok) throw new Error('Exercise library unavailable')
+        const payload = await response.json()
+        const normalize = (value:string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim()
+        const wanted = normalize(query)
+        const aliases:Record<string,string[]> = {
+          'caminata del granjero con mancuernas':['farmers walk','farmer walk','dumbbell farmers walk'],
+          'sentadilla goblet':['goblet squat'],
+          'press de pecho con mancuernas':['dumbbell bench press','dumbbell chest press'],
+          'remo con mancuerna':['one arm dumbbell row','dumbbell row'],
+          'peso muerto rumano':['romanian deadlift'],
+          'plancha':['plank'],
+          'press militar':['military press','shoulder press'],
+          'thruster con mancuernas':['dumbbell thruster']
+        }
+        const candidates=[wanted,...(aliases[wanted]||[]).map(normalize)]
+        const records=Array.isArray(payload.results)?payload.results:[]
+        const scored=records.map((item:any)=>{
+          const translations=Array.isArray(item.translations)?item.translations:[]
+          const names=translations.map((t:any)=>normalize(String(t.name||''))).filter(Boolean)
+          const best=Math.max(0,...names.map((name:string)=>candidates.reduce((score,candidate)=>Math.max(score,name===candidate?100:name.includes(candidate)||candidate.includes(name)?65:0),0)))
+          return {item,score:best}
+        }).filter((x:any)=>x.score>0).sort((a:any,b:any)=>b.score-a.score)
+        const match=scored[0]?.item
+        const image=match?.images?.find((img:any)=>img.is_main)?.image||match?.images?.[0]?.image
+        const translation=(match?.translations||[]).find((t:any)=>t.language===2)||(match?.translations||[])[0]
+        const info={image:image||undefined,description:String(translation?.description||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim(),source:match?.id?'https://wger.de/exercise/'+match.id+'/view-base':undefined,loading:false}
         setExerciseLookup(info)
-        updateExercise(selectedExercise!, {imageUrl:image || '', description:info.description, sourceUrl:info.source})
-      } catch (error) { if (!controller.signal.aborted) setExerciseLookup({loading:false}) }
-    }, 650)
+        if(match && image) updateExercise(selectedExercise!,{imageUrl:image,description:info.description,sourceUrl:info.source})
+      } catch(error) { if(!controller.signal.aborted) setExerciseLookup({loading:false}) }
+    },450)
     return () => { window.clearTimeout(timer); controller.abort() }
   }, [activeExercise?.name, selectedExercise, selectedDay]);
 
