@@ -100,7 +100,7 @@ export default function App() {
   const workoutProgress = days.map((day,index)=>({title:day.title,subtitle:day.subtitle,done:done.includes(day.title),index:index+1}));
   const weeklyProgress = dayGroups.map(group=>({title:group.title,total:group.items.length,completed:group.items.filter(day=>done.includes(day.title)).length}));
   const groupedExercises = (items:Exercise[]) => items.reduce<{label:string;items:Exercise[]}[]>((groups,exercise)=>{
-    const label=(exercise.circuit||exercise.focus||'Ejercicios').trim()||'Ejercicios';
+    const label=(exercise.circuit||'Circuito 1 · General').trim()||'Circuito 1 · General';
     const last=groups[groups.length-1];
     if(last && last.label.toLowerCase()===label.toLowerCase()) last.items.push(exercise);
     else groups.push({label,items:[exercise]});
@@ -227,20 +227,50 @@ export default function App() {
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
-      const lines = String(reader.result).split(/\r?\n/).filter(Boolean)
-      const rows = lines.slice(1).map(line => line.split(',').map(s => s.trim().replace(/^"|"$/g, '')))
-      const next = [...days]
-      let added = 0
-      rows.forEach(r => {
-        if (r.length < 5) return
-        const dayName = r[0] || 'Día nuevo'
-        const circuit = r[1] || 'Circuito'
-        let day = next.find(d => d.title.toLowerCase() === dayName.toLowerCase())
-        if (!day) { day = { title: dayName, subtitle: 'Rutina importada', level: 'PERSONALIZADA', exercises: [] }; next.push(day) }
-        day.exercises.push({ name: r[2], sets: Number(r[3]) || 3, reps: r[4] || '10', rest: Number(r[5]) || 60, focus: circuit, circuit })
+      const source=String(reader.result||'').replace(/^\\uFEFF/,'')
+      const parseLine=(line:string) => {
+        const cells:string[]=[];let value='';let quoted=false
+        for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++}else quoted=!quoted}else if(ch===','&&!quoted){cells.push(value.trim());value=''}else value+=ch}
+        cells.push(value.trim());return cells
+      }
+      const lines=source.split(/\\r?\\n/).filter(line=>line.trim())
+      if(lines.length<2){setCsvMessage('El CSV no contiene ejercicios.');return}
+      const headers=parseLine(lines[0]).map(h=>h.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''))
+      const col=(names:string[],fallback:number) => {const idx=headers.findIndex(h=>names.includes(h));return idx>=0?idx:fallback}
+      const dayCol=col(['dia','dia_entrenamiento','day'],0)
+      const circuitCol=col(['circuito','circuit','bloque','nombre_circuito'],1)
+      const exerciseCol=col(['ejercicio','nombre_ejercicio','exercise'],2)
+      const setsCol=col(['series','sets'],3)
+      const repsCol=col(['repeticiones','reps'],4)
+      const restCol=col(['descanso_segundos','descanso','rest','rest_seconds'],5)
+      const focusCol=col(['grupo_muscular','musculo','foco','focus'],6)
+      const parsed=lines.slice(1).map(parseLine)
+      const next=[...days]
+      const importedByDay=new Map<string,WorkoutDay>()
+      let added=0
+      parsed.forEach(row=>{
+        const name=(row[exerciseCol]||'').trim()
+        if(!name)return
+        const dayName=(row[dayCol]||'Día nuevo').trim()
+        const circuit=(row[circuitCol]||'Circuito 1 · General').trim()
+        const focus=(row[focusCol]||'General').trim()
+        let day=importedByDay.get(dayName.toLowerCase())
+        if(!day){
+          const existing=next.find(d=>d.title.toLowerCase()===dayName.toLowerCase())
+          day=existing?{...existing,exercises:[]}: {title:dayName,subtitle:'Rutina importada',level:'PERSONALIZADA',exercises:[]}
+          importedByDay.set(dayName.toLowerCase(),day)
+        }
+        day.exercises.push({name,sets:Number(row[setsCol])||3,reps:row[repsCol]||'10',rest:Number(row[restCol])||60,focus,circuit})
         added++
       })
-      saveDays(next); setCsvMessage(added ? `Se importaron ${added} ejercicios.` : 'No se encontraron filas válidas.')
+      importedByDay.forEach(day=>{
+        const idx=next.findIndex(d=>d.title.toLowerCase()===day.title.toLowerCase())
+        if(idx>=0)next[idx]=day;else next.push(day)
+      })
+      saveDays(next)
+      setSelectedDay(Math.max(0,next.findIndex(d=>d.title.toLowerCase()===(importedByDay.keys().next().value||'').toLowerCase())))
+      setSelectedExercise(null)
+      setCsvMessage(added?`Se importaron ${added} ejercicios organizados por circuito. Los días del archivo se actualizaron sin duplicar ejercicios.`:'No se encontraron filas válidas. Revisá las columnas Día, Circuito, Ejercicio, Series y Repeticiones.')
     }
     reader.readAsText(file)
   }
