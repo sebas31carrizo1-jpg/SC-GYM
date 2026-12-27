@@ -57,7 +57,7 @@ const read = <T,>(key: string, fallback: T): T => { try { const v = localStorage
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('Inicio')
-  const [days, setDays] = useState<WorkoutDay[]>(() => { const saved=read<WorkoutDay[]>('scgym-days',initialDays);const valid=Array.isArray(saved)&&saved.every(d=>d&&Array.isArray(d.exercises))?saved:initialDays;return valid.map(d=>({...d,monthId:d.monthId||'month-1',weekId:d.weekId||'month-1-week-1'})) })
+  const [days, setDays] = useState<WorkoutDay[]>(() => { const saved=read<WorkoutDay[]>('scgym-days',initialDays);const valid=Array.isArray(saved)&&saved.every(d=>d&&Array.isArray(d.exercises))?saved:initialDays;return valid.map((d,i)=>({...d,monthId:d.monthId||'month-1',weekId:d.weekId||(i<5?'month-1-week-1':'month-1-week-2')})) })
   const [months,setMonths]=useState<RoutineMonth[]>(()=>read<RoutineMonth[]>('scgym-months',[{id:'month-1',title:'Mes 1 · Diciembre',weeks:[{id:'month-1-week-1',title:'Semana 1'},{id:'month-1-week-2',title:'Semana 2'},{id:'month-1-week-3',title:'Semana 3'},{id:'month-1-week-4',title:'Semana 4'}]},{id:'month-2',title:'Mes 2 · Enero',weeks:[{id:'month-2-week-1',title:'Semana 1'},{id:'month-2-week-2',title:'Semana 2'},{id:'month-2-week-3',title:'Semana 3'},{id:'month-2-week-4',title:'Semana 4'}]}]))
   const [routineLevel,setRoutineLevel]=useState<'months'|'weeks'|'days'>('months')
   const [selectedMonthId,setSelectedMonthId]=useState('month-1')
